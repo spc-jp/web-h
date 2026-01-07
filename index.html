@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web制作ヒアリングシート | Professional Edition</title>
+    <!-- Tailwind CSS (with Dark Mode config) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkbg: '#111827',
+                        darkcard: '#1f2937',
+                        darkinput: '#374151',
+                        darkborder: '#4b5563',
+                    },
+                    animation: {
+                        'bounce-short': 'bounce 0.5s ease-in-out 1'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+        
+        /* Custom Scrollbar */
+        textarea::-webkit-scrollbar { width: 8px; }
+        textarea::-webkit-scrollbar-track { background: transparent; }
+        textarea::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .dark textarea::-webkit-scrollbar-thumb { background: #4b5563; }
+
+        /* Checkbox/Radio Custom Styling */
+        .custom-radio:checked + div {
+            border-color: #4f46e5;
+            background-color: #eef2ff;
+            color: #4f46e5;
+        }
+        html.dark .custom-radio:checked + div {
+            border-color: #6366f1;
+            background-color: #312e81;
+            color: #c7d2fe;
+        }
+
+        .custom-checkbox:checked + div {
+            border-color: #4f46e5;
+            background-color: #eef2ff;
+        }
+        html.dark .custom-checkbox:checked + div {
+            border-color: #6366f1;
+            background-color: #312e81;
+        }
+
+        /* Animation */
+        .step-enter { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        #progress-bar { transition: width 0.5s ease-in-out; }
+
+        /* Modal Transition */
+        .modal { transition: opacity 0.3s ease, visibility 0.3s; opacity: 0; visibility: hidden; }
+        .modal.active { opacity: 1; visibility: visible; }
+
+        /* Button Click Effect */
+        .btn-press:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 bg-gray-100 dark:bg-darkbg text-gray-800 dark:text-gray-100 transition-colors duration-300">
+
+    <!-- App Container -->
+    <div class="w-full max-w-lg bg-white dark:bg-darkcard rounded-2xl shadow-xl overflow-hidden flex flex-col h-[90vh] md:h-auto md:min-h-[600px] relative transition-colors duration-300">
+        
+        <!-- Header & Progress -->
+        <div class="bg-white dark:bg-darkcard border-b dark:border-darkborder px-6 py-4 sticky top-0 z-10 transition-colors duration-300">
+            <!-- Header Top Row: Agency Name & Icons -->
+            <div class="flex justify-between items-center mb-4">
+                <div class="flex items-center gap-3 overflow-hidden">
+                    <img id="agency-logo" src="" alt="Logo" class="h-10 w-auto hidden object-contain flex-shrink-0">
+                    <div class="flex flex-col justify-center">
+                        <h1 class="text-sm font-bold text-gray-700 dark:text-gray-200 tracking-wider leading-tight">Webのこと、聞かせてください</h1>
+                        <p id="agency-name-display" class="text-xs text-indigo-600 dark:text-indigo-400 font-medium truncate hidden"></p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 flex-shrink-0">
+                    <button onclick="toggleModal('help-modal')" class="p-1.5 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition" title="使い方">
+                        <i data-lucide="help-circle" class="w-5 h-5"></i>
+                    </button>
+                    <button onclick="toggleModal('settings-modal')" class="p-1.5 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition" title="設定">
+                        <i data-lucide="settings" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-end mb-2">
+                <span class="text-xs font-medium text-indigo-600 dark:text-indigo-400" id="step-indicator">STEP 1/8</span>
+            </div>
+            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                <div id="progress-bar" class="bg-indigo-600 dark:bg-indigo-500 h-2 rounded-full" style="width: 12.5%"></div>
+            </div>
+            <h2 class="text-xl font-bold mt-3 text-gray-800 dark:text-white" id="step-title">お客様基本情報</h2>
+        </div>
+
+        <!-- Scrollable Content Area -->
+        <div class="flex-1 overflow-y-auto p-6 relative" id="form-container">
+            
+            <!-- STEP 1: Basic Info -->
+            <div class="step-content step-enter" id="step-1">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">まずは基本的な情報を教えてください。名刺の内容そのままで構いません。</p>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">会社名 / 屋号 <span class="text-red-500">*</span></label>
+                        <input type="text" name="company_name" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="株式会社サンプル">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">ご担当者名 <span class="text-red-500">*</span></label>
+                        <input type="text" name="contact_name" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="山田 太郎">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">メールアドレス</label>
+                        <input type="email" name="email" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="sample@example.com">
+                    </div>
+                    <div>
+                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">電話番号</label>
+                         <input type="tel" name="phone" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="03-1234-5678">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">携帯番号</label>
+                        <input type="tel" name="mobile" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="090-...">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">住所</label>
+                        <input type="text" name="address" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="東京都...">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">営業時間／定休日</label>
+                        <input type="text" name="business_hours" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="例：9:00〜18:00 / 土日祝休み">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">サイト名（決まっていれば）</label>
+                        <input type="text" name="site_name" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="例：〇〇公式サイト">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">サイト制作の種類</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="project_type" value="新規制作" class="custom-radio hidden" checked>
+                                <div class="border dark:border-darkborder rounded-lg p-3 text-center text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition dark:text-gray-200">新規</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="project_type" value="リニューアル" class="custom-radio hidden">
+                                <div class="border dark:border-darkborder rounded-lg p-3 text-center text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition dark:text-gray-200">リニューアル</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="project_type" value="部分改修" class="custom-radio hidden">
+                                <div class="border dark:border-darkborder rounded-lg p-3 text-center text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition dark:text-gray-200">追加・改修</div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 2: Purpose & Business -->
+            <div class="step-content hidden" id="step-2">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">Webサイトを作る目的を整理しましょう。「誰に」「何を」伝えたいかが重要です。</p>
+                
+                <div class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">今回の目的</label>
+                        <textarea name="objective" rows="3" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="例：名刺代わりのサイトが欲しい、Webからの集客を増やしたい、採用を強化したい 等"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">事業内容／ビジネスモデル</label>
+                        <textarea name="business_model" rows="3" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="例：法人向けのコンサルティング。問い合わせ後に訪問して受注するフローです。"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">具体的な目標</label>
+                        <textarea name="specific_goals" rows="2" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="例：ブランドイメージの刷新、既存顧客へのサポート強化"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">KPI（CV・問い合わせ・集客など）</label>
+                        <textarea name="kpi" rows="2" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="例：月間問い合わせ10件、資料請求30件 など"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">現在抱えている課題</label>
+                        <textarea name="current_issues" rows="2" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="例：デザインが古く信頼性が低い、スマホで見づらい"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 3: Target & Competitor -->
+            <div class="step-content hidden" id="step-3">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">どんなお客様に来てほしいですか？また、意識している競合はありますか？</p>
+                
+                <div class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">ターゲットユーザー（年齢・性別・属性・地域）</label>
+                        <textarea name="target_user" rows="3" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="例：30〜40代の女性、地域名、初めて家を建てる人"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">競合会社名／URL</label>
+                        <textarea name="competitors" rows="3" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="会社名とURLをご記入ください"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">競合だと思う理由</label>
+                        <textarea name="competitor_reason" rows="2" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="例：地域で一番検索順位が高いため、価格帯が近いため"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">参考にしたいサイトURL</label>
+                        <textarea name="reference_sites" rows="2" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="URLをご記入ください。雰囲気が好きな理由もあれば添えてください。"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 4: Design & Brand -->
+            <div class="step-content hidden" id="step-4">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">サイトの見た目や雰囲気（世界観）について教えてください。</p>
+                
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">デザインテイスト（複数選択可）</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="cursor-pointer">
+                                <input type="checkbox" name="design_taste" value="可愛い" class="custom-checkbox hidden">
+                                <div class="border dark:border-darkborder rounded-lg p-3 text-sm text-center hover:bg-gray-50 dark:hover:bg-gray-700 transition dark:text-gray-200">可愛い</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="checkbox" name="design_taste" value="シンプル" class="custom-checkbox hidden">
+                                <div class="border dark:border-darkborder rounded-lg p-3 text-sm text-center hover:bg-gray-50 dark:hover:bg-gray-700 transition dark:text-gray-200">シンプル</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="checkbox" name="design_taste" value="安心感" class="custom-checkbox hidden">
+                                <div class="border dark:border-darkborder rounded-lg p-3 text-sm text-center hover:bg-gray-50 dark:hover:bg-gray-700 transition dark:text-gray-200">安心感</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="checkbox" name="design_taste" value="高級感" class="custom-checkbox hidden">
+                                <div class="border dark:border-darkborder rounded-lg p-3 text-sm text-center hover:bg-gray-50 dark:hover:bg-gray-700 transition dark:text-gray-200">高級感</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="checkbox" name="design_taste" value="知的" class="custom-checkbox hidden">
+                                <div class="border dark:border-darkborder rounded-lg p-3 text-sm text-center hover:bg-gray-50 dark:hover:bg-gray-700 transition dark:text-gray-200">知的</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="checkbox" name="design_taste" value="優しい" class="custom-checkbox hidden">
+                                <div class="border dark:border-darkborder rounded-lg p-3 text-sm text-center hover:bg-gray-50 dark:hover:bg-gray-700 transition dark:text-gray-200">優しい</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">サイトカラーイメージ</label>
+                        <div class="grid grid-cols-4 gap-2">
+                            <!-- Color Swatches -->
+                            <label class="cursor-pointer group">
+                                <input type="radio" name="color_scheme" value="赤系" class="hidden">
+                                <div class="w-full h-10 bg-red-500 rounded-md shadow-sm group-hover:ring-2 ring-offset-2 ring-red-400 transition transform active:scale-95"></div>
+                                <span class="text-xs text-center block mt-1 text-gray-500 dark:text-gray-400">赤系</span>
+                            </label>
+                            <label class="cursor-pointer group">
+                                <input type="radio" name="color_scheme" value="青系" class="hidden">
+                                <div class="w-full h-10 bg-blue-600 rounded-md shadow-sm group-hover:ring-2 ring-offset-2 ring-blue-400 transition transform active:scale-95"></div>
+                                <span class="text-xs text-center block mt-1 text-gray-500 dark:text-gray-400">青系</span>
+                            </label>
+                            <label class="cursor-pointer group">
+                                <input type="radio" name="color_scheme" value="緑系" class="hidden">
+                                <div class="w-full h-10 bg-green-500 rounded-md shadow-sm group-hover:ring-2 ring-offset-2 ring-green-400 transition transform active:scale-95"></div>
+                                <span class="text-xs text-center block mt-1 text-gray-500 dark:text-gray-400">緑系</span>
+                            </label>
+                            <label class="cursor-pointer group">
+                                <input type="radio" name="color_scheme" value="グレー系" class="hidden">
+                                <div class="w-full h-10 bg-gray-500 rounded-md shadow-sm group-hover:ring-2 ring-offset-2 ring-gray-400 transition transform active:scale-95"></div>
+                                <span class="text-xs text-center block mt-1 text-gray-500 dark:text-gray-400">グレー系</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">ベースカラー／メインカラー／アクセントカラー</label>
+                            <input type="text" name="detailed_colors" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="例：ベースは白、メインは紺、アクセントに黄色">
+                        </div>
+                         <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">フォント指定（あれば）</label>
+                            <input type="text" name="font_spec" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="例：明朝体希望、Noto Sans等">
+                        </div>
+                         <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">VI／CIガイドラインの有無</label>
+                             <div class="flex gap-4">
+                                <label class="flex items-center space-x-2 dark:text-gray-200">
+                                    <input type="radio" name="ci_guideline" value="あり" class="text-indigo-600 focus:ring-indigo-500">
+                                    <span class="text-sm">あり</span>
+                                </label>
+                                <label class="flex items-center space-x-2 dark:text-gray-200">
+                                    <input type="radio" name="ci_guideline" value="なし" class="text-indigo-600 focus:ring-indigo-500" checked>
+                                    <span class="text-sm">なし</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 5: Functional Specs -->
+            <div class="step-content hidden" id="step-5">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">必要な機能やシステム要件について確認します。</p>
+
+                <div class="space-y-5">
+                     <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">対応デバイス</label>
+                        <div class="flex gap-4">
+                            <label class="flex items-center space-x-2 dark:text-gray-200">
+                                <input type="checkbox" name="devices" value="PC" class="rounded text-indigo-600" checked disabled>
+                                <span class="text-sm">PC</span>
+                            </label>
+                            <label class="flex items-center space-x-2 dark:text-gray-200">
+                                <input type="checkbox" name="devices" value="スマホ" class="rounded text-indigo-600" checked disabled>
+                                <span class="text-sm">スマホ</span>
+                            </label>
+                            <label class="flex items-center space-x-2 dark:text-gray-200">
+                                <input type="checkbox" name="devices" value="タブレット" class="rounded text-indigo-600">
+                                <span class="text-sm">タブレット</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">CMS (コンテンツ管理システム)</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center space-x-3 p-3 border dark:border-darkborder rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                                <input type="radio" name="cms" value="WordPress" class="text-indigo-600 focus:ring-indigo-500" checked>
+                                <span class="text-sm font-medium dark:text-gray-200">WordPress</span>
+                            </label>
+                            <label class="flex items-center space-x-3 p-3 border dark:border-darkborder rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                                <input type="radio" name="cms" value="EC-CUBE" class="text-indigo-600 focus:ring-indigo-500">
+                                <span class="text-sm font-medium dark:text-gray-200">EC-CUBE</span>
+                            </label>
+                            <label class="flex items-center space-x-3 p-3 border dark:border-darkborder rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                                <input type="radio" name="cms" value="その他" class="text-indigo-600 focus:ring-indigo-500">
+                                <span class="text-sm font-medium dark:text-gray-200">その他</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div>
+                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">EC機能の有無</label>
+                         <div class="flex gap-4 mb-2">
+                            <label class="flex items-center space-x-2 dark:text-gray-200">
+                                <input type="radio" name="ec_func" value="あり" class="text-indigo-600 focus:ring-indigo-500">
+                                <span class="text-sm">あり</span>
+                            </label>
+                            <label class="flex items-center space-x-2 dark:text-gray-200">
+                                <input type="radio" name="ec_func" value="なし" class="text-indigo-600 focus:ring-indigo-500" checked>
+                                <span class="text-sm">なし</span>
+                            </label>
+                        </div>
+                        <input type="text" name="payment_methods" class="w-full p-2 border border-gray-300 dark:border-darkborder rounded bg-white dark:bg-darkinput dark:text-white text-sm" placeholder="決済方法（ありの場合）：クレカ、コンビニ、代引き等">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">その他の機能</label>
+                        <div class="grid grid-cols-1 gap-2">
+                            <input type="text" name="contact_form_items" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="お問い合わせフォーム項目（氏名、メアド、内容等）">
+                            
+                            <div class="flex gap-4 mt-2">
+                                <label class="flex items-center space-x-2 dark:text-gray-200">
+                                    <input type="checkbox" name="other_features" value="レスポンシブ対応" class="rounded text-indigo-600" checked onclick="return false;">
+                                    <span class="text-sm">レスポンシブ対応(必須)</span>
+                                </label>
+                                <label class="flex items-center space-x-2 dark:text-gray-200">
+                                    <input type="checkbox" name="other_features" value="サイト内検索" class="rounded text-indigo-600">
+                                    <span class="text-sm">サイト内検索</span>
+                                </label>
+                                <label class="flex items-center space-x-2 dark:text-gray-200">
+                                    <input type="checkbox" name="other_features" value="SNS連動" class="rounded text-indigo-600">
+                                    <span class="text-sm">SNS連動</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 6: SEO & Marketing -->
+            <div class="step-content hidden" id="step-6">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">検索エンジン対策（SEO）や、公開後の集客について。</p>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">注力キーワード</label>
+                        <textarea name="seo_keywords" rows="2" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="例：地域名 + 業種（渋谷 美容室）、サービス名 など"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">使用したくないキーワード</label>
+                        <textarea name="negative_keywords" rows="2" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="例：激安、格安 など（ブランドイメージを損なうもの）"></textarea>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                         <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">実装済み計測ツール</label>
+                            <input type="text" name="current_tools" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="例：GA4, Search Console">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">新規導入予定ツール</label>
+                            <input type="text" name="new_tools" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="例：ヒートマップ等">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">広告予定の有無</label>
+                        <div class="flex gap-4 mb-2">
+                             <label class="flex items-center space-x-2 dark:text-gray-200">
+                                <input type="radio" name="ads_plan" value="あり" class="text-indigo-600 focus:ring-indigo-500">
+                                <span class="text-sm">あり</span>
+                            </label>
+                            <label class="flex items-center space-x-2 dark:text-gray-200">
+                                <input type="radio" name="ads_plan" value="なし" class="text-indigo-600 focus:ring-indigo-500" checked>
+                                <span class="text-sm">なし</span>
+                            </label>
+                        </div>
+                    </div>
+                     <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">KPI目標値</label>
+                        <input type="text" name="kpi_metrics" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="例：CV数 30件/月, CPA 5000円以内">
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 7: Assets -->
+            <div class="step-content hidden" id="step-7">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">制作に必要な素材（写真や文章）の準備状況について教えてください。</p>
+                
+                <div class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">ロゴデータの有無</label>
+                        <select name="logo_status" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg outline-none bg-white dark:bg-darkinput dark:text-white transition-colors">
+                            <option value="あり（AI/EPS）">あり（AI/EPSデータ）</option>
+                            <option value="あり（画像のみ）">あり（JPG/PNG画像のみ）</option>
+                            <option value="なし（新規作成希望）">なし（新規作成希望）</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">写真素材の有無</label>
+                         <select name="photo_status" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg outline-none bg-white dark:bg-darkinput dark:text-white transition-colors">
+                            <option value="あり（全て支給）">あり（全て支給可能）</option>
+                            <option value="一部あり">一部あり（不足分は素材購入or撮影）</option>
+                            <option value="なし">なし（全て素材購入or撮影）</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">原稿素材</label>
+                        <input type="text" name="manuscript" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="例：Wordで支給、パンフレットあり、Webサイトから流用">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">撮影・ライティング代行希望</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center space-x-2 dark:text-gray-200">
+                                <input type="checkbox" name="agency_req" value="撮影代行希望" class="rounded text-indigo-600">
+                                <span class="text-sm">撮影代行の希望</span>
+                            </label>
+                            <label class="flex items-center space-x-2 dark:text-gray-200">
+                                <input type="checkbox" name="agency_req" value="ライティング代行希望" class="rounded text-indigo-600">
+                                <span class="text-sm">ライティング代行の希望</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">公開希望時期</label>
+                        <input type="text" name="deadline" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="例：〇月中旬、急ぎではない、など">
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 8: Final Check -->
+            <div class="step-content hidden" id="step-8">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">最後です。その他、伝えておきたいことがあればご自由にどうぞ。</p>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">補足事項</label>
+                        <textarea name="remarks" rows="4" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="例：予算感について相談したい、ドメインは取得済み 等"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">特に伝えておきたいこと</label>
+                        <textarea name="important_notes" rows="4" class="w-full p-3 border border-gray-300 dark:border-darkborder rounded-lg outline-none bg-white dark:bg-darkinput dark:text-white transition-colors" placeholder="自由記入欄"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RESULT SCREEN -->
+            <div class="step-content hidden" id="step-result">
+                <div class="text-center mb-6">
+                    <div class="inline-flex items-center justify-center w-16 h-16 bg-green-100 dark:bg-green-900 rounded-full mb-4">
+                        <i data-lucide="check" class="w-8 h-8 text-green-600 dark:text-green-400"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-white">ヒアリング完了</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">以下の内容で制作要件をまとめました。</p>
+                </div>
+
+                <div class="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-darkborder rounded-lg p-4 mb-4 font-mono text-sm leading-relaxed overflow-x-auto h-64 dark:text-gray-200" id="result-text">
+                    <!-- Summary will be injected here -->
+                </div>
+
+                <div class="flex flex-col gap-3">
+                    <!-- Improved Banner Button -->
+                    <button id="copy-btn" onclick="copyToClipboard()" class="w-full relative group overflow-hidden bg-gradient-to-r from-indigo-600 to-indigo-700 dark:from-indigo-700 dark:to-indigo-800 text-white py-4 rounded-xl font-bold shadow-lg transform transition-all duration-200 btn-press hover:shadow-xl hover:-translate-y-0.5">
+                        <div class="flex items-center justify-center gap-3 relative z-10">
+                            <i data-lucide="copy" class="w-6 h-6 transition-transform duration-300 group-hover:scale-110"></i> 
+                            <span class="text-lg tracking-wide">テキストをコピーする</span>
+                        </div>
+                        <div class="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    </button>
+                    
+                    <p class="text-xs text-center text-gray-500 dark:text-gray-400 mt-2">
+                        コピーした内容をメールやチャットでお送りください。
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Footer Navigation -->
+        <div class="bg-white dark:bg-darkcard border-t dark:border-darkborder px-6 py-4 flex justify-between items-center transition-colors duration-300" id="nav-footer">
+            <button id="btn-prev" onclick="changeStep(-1)" class="text-gray-500 dark:text-gray-400 font-medium px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition disabled:opacity-30 disabled:cursor-not-allowed">
+                戻る
+            </button>
+            <button id="btn-next" onclick="changeStep(1)" class="bg-indigo-600 text-white font-bold px-8 py-3 rounded-lg shadow hover:bg-indigo-700 transition flex items-center gap-2">
+                次へ <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settings-modal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4">
+        <div class="bg-white dark:bg-darkcard w-full max-w-sm rounded-xl shadow-2xl overflow-hidden transform transition-all">
+            <div class="bg-gray-50 dark:bg-gray-800 px-6 py-4 border-b dark:border-darkborder flex justify-between items-center">
+                <h3 class="font-bold text-gray-700 dark:text-gray-200">設定</h3>
+                <button onclick="toggleModal('settings-modal')" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-6">
+                <!-- Theme Settings -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">表示設定</label>
+                    <div class="flex items-center gap-3">
+                        <label class="flex-1 cursor-pointer">
+                            <input type="radio" name="theme_mode" value="light" class="peer hidden" checked onchange="applyThemeDirectly(this.value)">
+                            <div class="p-2 border dark:border-darkborder rounded-lg text-center peer-checked:bg-indigo-50 peer-checked:border-indigo-500 peer-checked:text-indigo-600 dark:peer-checked:bg-indigo-900/30 dark:peer-checked:text-indigo-400 dark:text-gray-300 text-sm">
+                                ライト
+                            </div>
+                        </label>
+                        <label class="flex-1 cursor-pointer">
+                            <input type="radio" name="theme_mode" value="dark" class="peer hidden" onchange="applyThemeDirectly(this.value)">
+                            <div class="p-2 border dark:border-darkborder rounded-lg text-center peer-checked:bg-indigo-50 peer-checked:border-indigo-500 peer-checked:text-indigo-600 dark:peer-checked:bg-indigo-900/30 dark:peer-checked:text-indigo-400 dark:text-gray-300 text-sm">
+                                ダーク
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Company Info Settings -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">利用する企業情報</label>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs text-gray-600 dark:text-gray-400 mb-1">会社名 / アプリ名</label>
+                            <input type="text" id="setting-agency-name" class="w-full text-sm p-2 border dark:border-darkborder rounded bg-gray-50 dark:bg-darkinput dark:text-white" placeholder="自社の名前を入力">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-600 dark:text-gray-400 mb-1">ロゴ画像</label>
+                            <div class="text-xs text-gray-400 dark:text-gray-500 mb-2">推奨サイズ: 横200px 高さ50px 程度の透過PNG</div>
+                            <input type="file" id="setting-agency-logo" accept="image/*" class="w-full text-xs text-gray-500 file:mr-2 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 dark:file:bg-indigo-900 dark:file:text-indigo-300">
+                            <div class="mt-2 flex items-center gap-2" id="logo-preview-area" style="display:none;">
+                                <span class="text-xs text-gray-400">プレビュー:</span>
+                                <img id="logo-preview" src="" class="h-6 w-auto object-contain">
+                                <button onclick="removeLogo()" class="text-xs text-red-500 hover:underline">削除</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Demo Data -->
+                <div class="pt-4 border-t dark:border-darkborder text-center">
+                    <div class="flex justify-center gap-4 text-xs">
+                        <button onclick="fillDemoData(); toggleModal('settings-modal')" class="text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition">
+                            デモデータを入力
+                        </button>
+                        <button onclick="clearData(); toggleModal('settings-modal')" class="text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition">
+                            デモデータを削除
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-50 dark:bg-gray-800 px-6 py-3 flex justify-end">
+                 <button onclick="saveSettings(); toggleModal('settings-modal')" class="bg-indigo-600 text-white text-sm font-bold px-4 py-2 rounded-lg hover:bg-indigo-700 transition">
+                    保存して閉じる
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HELP MODAL -->
+    <div id="help-modal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4">
+        <div class="bg-white dark:bg-darkcard w-full max-w-sm rounded-xl shadow-2xl overflow-hidden">
+             <div class="bg-indigo-600 px-6 py-4 flex justify-between items-center">
+                <h3 class="font-bold text-white flex items-center gap-2">
+                    <i data-lucide="info" class="w-5 h-5"></i>
+                    使い方
+                </h3>
+                <button onclick="toggleModal('help-modal')" class="text-white/80 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-6">
+                <div>
+                    <h4 class="font-bold text-indigo-600 dark:text-indigo-400 text-sm mb-2">1. アプリの目的</h4>
+                    <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+                        Web制作のヒアリングを効率化するためのツールです。お客様との会話の中で、またはお客様自身に入力していただくことで、要件の抜け漏れを防ぎます。
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-indigo-600 dark:text-indigo-400 text-sm mb-2">2. 進め方</h4>
+                    <ol class="text-sm text-gray-600 dark:text-gray-300 space-y-2 list-decimal list-inside marker:text-indigo-500">
+                        <li>お客様と一緒に、または共有画面でアプリを開きます。</li>
+                        <li>STEP1から順に、会話形式で質問に答えていきます。</li>
+                        <li>全ての入力が終わると「制作要件サマリー」が生成されます。</li>
+                        <li>コピーして、提案書や議事録として活用してください。</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="bg-gray-50 dark:bg-gray-800 px-6 py-3 flex justify-center">
+                <button onclick="toggleModal('help-modal')" class="text-indigo-600 dark:text-indigo-400 text-sm font-bold hover:underline">
+                    閉じる
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Icons Initialization
+        lucide.createIcons();
+
+        // Application State
+        const totalSteps = 8;
+        let currentStep = 1;
+
+        // Step Titles
+        const titles = [
+            "お客様基本情報",
+            "サイト制作の目的",
+            "ターゲット・競合",
+            "デザイン・世界観",
+            "機能・技術要件",
+            "SEO・集客戦略",
+            "素材・スケジュール",
+            "最終確認"
+        ];
+
+        // DOM Elements
+        const progressBar = document.getElementById('progress-bar');
+        const stepIndicator = document.getElementById('step-indicator');
+        const stepTitle = document.getElementById('step-title');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+        const navFooter = document.getElementById('nav-footer');
+        const formContainer = document.getElementById('form-container');
+
+        // Settings Elements
+        const settingAgencyName = document.getElementById('setting-agency-name');
+        const settingAgencyLogo = document.getElementById('setting-agency-logo');
+        const logoPreviewArea = document.getElementById('logo-preview-area');
+        const logoPreview = document.getElementById('logo-preview');
+        const displayAgencyName = document.getElementById('agency-name-display'); // Changed ID target
+        const displayAgencyLogo = document.getElementById('agency-logo');
+        const themeRadios = document.getElementsByName('theme_mode');
+
+        // Init
+        loadSettings();
+        updateUI();
+
+        // --- Core Navigation ---
+        function changeStep(direction) {
+            const nextStep = currentStep + direction;
+
+            if (direction === 1 && currentStep === 1) {
+                const company = document.querySelector('input[name="company_name"]').value;
+                const contact = document.querySelector('input[name="contact_name"]').value;
+                // Validation skipped for smoother demo experience, but can be enabled
+            }
+
+            if (nextStep > totalSteps) {
+                generateSummary();
+                return;
+            }
+
+            document.getElementById(`step-${currentStep}`).classList.add('hidden');
+            document.getElementById(`step-${currentStep}`).classList.remove('step-enter');
+
+            currentStep = nextStep;
+            const nextEl = document.getElementById(`step-${currentStep}`);
+            nextEl.classList.remove('hidden');
+            nextEl.classList.add('step-enter');
+            formContainer.scrollTop = 0;
+            updateUI();
+        }
+
+        function updateUI() {
+            const progress = (currentStep / totalSteps) * 100;
+            progressBar.style.width = `${progress}%`;
+            stepIndicator.textContent = `STEP ${currentStep}/${totalSteps}`;
+            stepTitle.textContent = titles[currentStep - 1];
+            btnPrev.disabled = currentStep === 1;
+            
+            if (currentStep === totalSteps) {
+                btnNext.innerHTML = '完了して表示 <i data-lucide="check-circle" class="w-4 h-4"></i>';
+                btnNext.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+                btnNext.classList.add('bg-green-600', 'hover:bg-green-700');
+            } else {
+                btnNext.innerHTML = '次へ <i data-lucide="arrow-right" class="w-4 h-4"></i>';
+                btnNext.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+                btnNext.classList.remove('bg-green-600', 'hover:bg-green-700');
+            }
+            lucide.createIcons();
+        }
+
+        // --- Data Handling ---
+        function getVal(name) {
+            const el = document.querySelector(`[name="${name}"]`);
+            if (!el) return '';
+            return el.value || '未入力';
+        }
+
+        function getChecked(name) {
+            const els = document.querySelectorAll(`[name="${name}"]:checked`);
+            if (els.length === 0) return '指定なし';
+            return Array.from(els).map(e => e.value).join(', ');
+        }
+
+        function getMultiVal(name) {
+             const els = document.querySelectorAll(`[name="${name}"]:checked`);
+            if (els.length === 0) return '指定なし';
+             return Array.from(els).map(e => e.value).join(', ');
+        }
+
+        function generateSummary() {
+            document.getElementById(`step-${currentStep}`).classList.add('hidden');
+            document.getElementById('step-result').classList.remove('hidden');
+            document.getElementById('step-result').classList.add('step-enter');
+            
+            stepTitle.textContent = "制作要件サマリー";
+            stepIndicator.textContent = "COMPLETE";
+            progressBar.style.width = "100%";
+            progressBar.classList.replace('bg-indigo-600', 'bg-green-500');
+            progressBar.classList.replace('dark:bg-indigo-500', 'dark:bg-green-500');
+            navFooter.classList.add('hidden');
+
+            const d = new Date();
+            const dateStr = `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
+
+            const summary = `
+【Web制作ヒアリングシート】
+作成日: ${dateStr}
+
+▼ STEP1：お客様基本情報
+---------------------------------------------
+・会社名：${getVal('company_name')}
+・住所：${getVal('address')}
+・電話番号：${getVal('phone')}
+・営業時間／定休日：${getVal('business_hours')}
+・担当者名：${getVal('contact_name')}
+・メールアドレス：${getVal('email')}
+・携帯番号：${getVal('mobile')}
+・サイト名：${getVal('site_name')}
+・新規／リニューアル／追加：${getChecked('project_type')}
+
+▼ STEP2：サイト制作の目的・事業理解
+---------------------------------------------
+・今回の目的：
+${getVal('objective')}
+
+・事業内容／ビジネスモデル：
+${getVal('business_model')}
+
+・具体的な目標：
+${getVal('specific_goals')}
+
+・KPI（CV・問い合わせ・集客など）：
+${getVal('kpi')}
+
+・現在抱えている課題：
+${getVal('current_issues')}
+
+▼ STEP3：ターゲット・競合理解
+---------------------------------------------
+・ターゲットユーザー：
+${getVal('target_user')}
+
+・競合会社名／URL：
+${getVal('competitors')}
+
+・競合だと思う理由：
+${getVal('competitor_reason')}
+
+・参考にしたいサイトURL：
+${getVal('reference_sites')}
+
+▼ STEP4：デザイン・世界観ヒアリング
+---------------------------------------------
+・デザインテイスト：${getMultiVal('design_taste')}
+・サイトカラーイメージ：${getChecked('color_scheme')}
+・ベース／メイン／アクセントカラー：${getVal('detailed_colors')}
+・フォント指定：${getVal('font_spec')}
+・VI／CIガイドラインの有無：${getChecked('ci_guideline')}
+
+▼ STEP5：機能・技術要件
+---------------------------------------------
+・対応デバイス：${getMultiVal('devices')} (PC/スマホ)
+・CMS：${getChecked('cms')}
+・EC機能：${getChecked('ec_func')}
+・決済方法：${getVal('payment_methods')}
+・お問い合わせフォーム項目：${getVal('contact_form_items')}
+・その他機能：${getMultiVal('other_features')}
+
+▼ STEP6：SEO・広告・計測
+---------------------------------------------
+・注力キーワード：${getVal('seo_keywords')}
+・使用したくないキーワード：${getVal('negative_keywords')}
+・実装済み計測ツール：${getVal('current_tools')}
+・新規導入予定ツール：${getVal('new_tools')}
+・広告予定の有無：${getChecked('ads_plan')}
+・KPI目標値：${getVal('kpi_metrics')}
+
+▼ STEP7：素材・制作条件
+---------------------------------------------
+・ロゴデータの有無：${getVal('logo_status')}
+・写真素材の有無：${getVal('photo_status')}
+・原稿素材：${getVal('manuscript')}
+・撮影代行／ライティング代行の希望：${getMultiVal('agency_req')}
+・公開希望時期：${getVal('deadline')}
+
+▼ STEP8：最終確認
+---------------------------------------------
+・補足事項：
+${getVal('remarks')}
+
+・特に伝えておきたいこと：
+${getVal('important_notes')}
+            `.trim();
+
+            document.getElementById('result-text').innerText = summary;
+        }
+
+        function copyToClipboard() {
+            const text = document.getElementById('result-text').innerText;
+            const btn = document.getElementById('copy-btn');
+            
+            // 一時的なテキストエリアを作成してコピー (execCommand使用)
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            
+            // 画面外に配置
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            textArea.style.top = "0";
+            document.body.appendChild(textArea);
+            
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                     const originalContent = btn.innerHTML;
+                    const originalClasses = btn.className;
+                    
+                    // Change Button Style to Success
+                    btn.className = "w-full bg-green-600 text-white py-4 rounded-xl font-bold shadow-lg flex items-center justify-center gap-3 transition-all duration-300 scale-105";
+                    btn.innerHTML = `
+                        <div class="flex items-center gap-2 animate-bounce-short">
+                            <i data-lucide="check-circle" class="w-6 h-6"></i>
+                            <span class="text-lg">コピーしました！</span>
+                        </div>
+                    `;
+                    lucide.createIcons();
+                    
+                    setTimeout(() => {
+                        // Revert style with transition
+                        btn.className = originalClasses;
+                        btn.innerHTML = originalContent;
+                        lucide.createIcons();
+                    }, 2500);
+                } else {
+                    alert('コピーに失敗しました。');
+                }
+            } catch (err) {
+                alert('コピーに失敗しました。');
+            }
+            
+            document.body.removeChild(textArea);
+        }
+
+        // --- Settings & Modal Logic ---
+        function toggleModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal.classList.contains('active')) {
+                modal.classList.remove('active');
+                setTimeout(() => modal.classList.add('hidden'), 300); // Wait for fade out
+            } else {
+                modal.classList.remove('hidden');
+                // Force reflow
+                void modal.offsetWidth; 
+                modal.classList.add('active');
+            }
+        }
+
+        // File Input to Base64
+        settingAgencyLogo.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    logoPreview.src = e.target.result;
+                    logoPreviewArea.style.display = 'flex';
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function removeLogo() {
+            settingAgencyLogo.value = '';
+            logoPreview.src = '';
+            logoPreviewArea.style.display = 'none';
+        }
+
+        function applyThemeDirectly(mode) {
+            if (mode === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        function saveSettings() {
+            // Theme
+            let theme = 'light';
+            for (const radio of themeRadios) {
+                if (radio.checked) theme = radio.value;
+            }
+
+            // Agency Name
+            const agencyName = settingAgencyName.value;
+
+            // Logo (from preview src if set)
+            const agencyLogo = logoPreview.src && logoPreview.src.startsWith('data:') ? logoPreview.src : '';
+            if (!logoPreview.src && !settingAgencyLogo.value) {
+                // If cleared
+            }
+
+            const settings = {
+                theme: theme,
+                agencyName: agencyName,
+                agencyLogo: agencyLogo
+            };
+
+            localStorage.setItem('hearingsheet_settings', JSON.stringify(settings));
+            applySettings(settings);
+        }
+
+        function loadSettings() {
+            const saved = localStorage.getItem('hearingsheet_settings');
+            if (saved) {
+                const settings = JSON.parse(saved);
+                applySettings(settings);
+                
+                // Set Inputs in Modal
+                settingAgencyName.value = settings.agencyName || '';
+                if (settings.agencyLogo) {
+                    logoPreview.src = settings.agencyLogo;
+                    logoPreviewArea.style.display = 'flex';
+                }
+                for (const radio of themeRadios) {
+                    if (radio.value === settings.theme) radio.checked = true;
+                }
+            }
+        }
+
+        function applySettings(settings) {
+            // Apply Theme
+            if (settings.theme === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+
+            // Apply Name
+            // NOTE: We do not overwrite the main app title "Webのこと、聞かせてください".
+            // If agencyName is present, we show it in a separate element.
+            if (settings.agencyName && displayAgencyName) {
+                displayAgencyName.textContent = settings.agencyName;
+                displayAgencyName.classList.remove('hidden');
+            } else if (displayAgencyName) {
+                displayAgencyName.textContent = "";
+                displayAgencyName.classList.add('hidden');
+            }
+
+            // Apply Logo
+            if (settings.agencyLogo) {
+                displayAgencyLogo.src = settings.agencyLogo;
+                displayAgencyLogo.classList.remove('hidden');
+            } else {
+                displayAgencyLogo.src = '';
+                displayAgencyLogo.classList.add('hidden');
+            }
+        }
+
+        // --- Demo Data ---
+        function fillDemoData() {
+            document.querySelector('[name="company_name"]').value = "株式会社SPC";
+            document.querySelector('[name="contact_name"]').value = "佐藤 健太";
+            document.querySelector('[name="email"]').value = "demo@example.co.jp";
+            document.querySelector('[name="phone"]').value = "03-5555-1234";
+            document.querySelector('[name="mobile"]').value = "090-1111-2222";
+            document.querySelector('[name="address"]').value = "東京都渋谷区神南1-1-1";
+            
+            document.querySelector('[name="business_hours"]').value = "平日 10:00-19:00";
+            document.querySelector('[name="site_name"]').value = "Premium Coffee Life";
+            
+            document.querySelector('[name="objective"]').value = "新商品「プレミアムコーヒー」の発売に伴い、ブランド認知を高め、ECサイトへの誘導を増やしたい。";
+            document.querySelector('[name="business_model"]').value = "高級コーヒー豆の輸入販売。20〜40代のこだわり派がターゲット。店舗はなくECのみ。";
+            document.querySelector('[name="specific_goals"]').value = "月間売上100万円突破";
+            document.querySelector('[name="kpi"]').value = "月間PV: 50,000 / EC遷移率: 5%";
+            document.querySelector('[name="current_issues"]').value = "現在のLPは情報が古く、スマホ対応も不十分で直帰率が高い。";
+            
+            document.querySelector('[name="target_user"]').value = "30代後半〜40代男性。都内在住、年収600万以上。休日にカフェ巡りをするのが趣味。";
+            document.querySelector('[name="competitors"]').value = "ブルーボトルコーヒー\n猿田彦珈琲";
+            document.querySelector('[name="competitor_reason"]').value = "世界観が似ているため";
+            document.querySelector('[name="reference_sites"]').value = "https://www.starbucks.co.jp/ (写真の使い方が綺麗)";
+            
+            document.querySelector('[name="detailed_colors"]').value = "ベース：白、メイン：濃い茶色、アクセント：金";
+            document.querySelector('[name="font_spec"]').value = "明朝体でおしゃれに";
+            
+            document.querySelector('[name="payment_methods"]').value = "クレカ、Amazon Pay";
+            document.querySelector('[name="contact_form_items"]').value = "氏名、メール、内容";
+            
+            document.querySelector('[name="seo_keywords"]').value = "スペシャルティコーヒー 通販, 高級コーヒー豆 ギフト";
+            document.querySelector('[name="deadline"]').value = "3ヶ月後の新商品発売に合わせて";
+            document.querySelector('[name="remarks"]').value = "サーバーはAWSを使用予定。ドメインは取得済み。";
+
+            // Logo & Name Setup
+            const demoName = "株式会社SPC";
+            const demoLogo = "demo-rogo.png"; // Changed file name as requested
+
+            // Update UI elements for Settings
+            const settingNameInput = document.getElementById('setting-agency-name');
+            const logoPreview = document.getElementById('logo-preview');
+            const logoArea = document.getElementById('logo-preview-area');
+            
+            if(settingNameInput) settingNameInput.value = demoName;
+            if(logoPreview) {
+                logoPreview.src = demoLogo;
+                logoArea.style.display = 'flex';
+            }
+
+            // Update Header via applySettings logic (simulated save)
+            const currentSettings = JSON.parse(localStorage.getItem('hearingsheet_settings')) || { theme: 'light' };
+            currentSettings.agencyName = demoName;
+            currentSettings.agencyLogo = demoLogo;
+            localStorage.setItem('hearingsheet_settings', JSON.stringify(currentSettings));
+            
+            applySettings(currentSettings);
+            
+            alert('デモデータを入力しました（ロゴ画像を設定しました）');
+        }
+
+        function clearData() {
+            if(confirm('入力内容を全て削除しますか？')) {
+                const inputs = document.querySelectorAll('input[type="text"], input[type="email"], input[type="tel"], textarea');
+                inputs.forEach(input => input.value = '');
+                alert('データを削除しました');
+            }
+        }
+    </script>
+</body>
+</html>
